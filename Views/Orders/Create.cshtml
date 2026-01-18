@@ -1,0 +1,80 @@
+@model RedisAdmin.Web.Models.CreateOrderViewModel
+@using RedisAdmin.Web.Models
+@{
+    ViewData["Title"] = "Create Order";
+    var products = ViewBag.Products as IEnumerable<Product>;
+}
+
+<h1>Create Order</h1>
+
+<form asp-action="Create" method="post">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card mb-3">
+                <div class="card-header">Customer</div>
+                <div class="card-body">
+                     <div class="form-group">
+                        <label asp-for="UserId" class="control-label">User</label>
+                        <select asp-for="UserId" class="form-control" asp-items="ViewBag.Users"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-7">
+             <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Order Items</span>
+                    <button type="button" class="btn btn-sm btn-success" id="addItemBtn">+ Add Item</button>
+                </div>
+                <div class="card-body" id="itemsContainer">
+                    <!-- JS will add rows here -->
+                    <div class="row mb-2 item-row">
+                        <div class="col-6">
+                            <select name="ProductIds" class="form-control product-select">
+                                <option value="">Select Product...</option>
+                                @foreach(var p in products) {
+                                    <option value="@p.Id" data-price="@p.Price">@p.Name ($@p.Price)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-3">
+                            <input type="number" name="Quantities" class="form-control quantity-input" placeholder="Qty" value="1" min="1" />
+                        </div>
+                        <div class="col-3">
+                            <button type="button" class="btn btn-danger remove-row">X</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <input type="submit" value="Complete Order" class="btn btn-primary btn-lg" />
+        <a asp-action="Index" class="btn btn-secondary btn-lg">Back</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Add Row
+            $("#addItemBtn").click(function() {
+                var newRow = $(".item-row").first().clone();
+                newRow.find("select").val("");
+                newRow.find("input").val("1");
+                $("#itemsContainer").append(newRow);
+            });
+
+            // Remove Row
+            $(document).on("click", ".remove-row", function() {
+                if ($(".item-row").length > 1) {
+                    $(this).closest(".item-row").remove();
+                } else {
+                    alert("At least one item is required.");
+                }
+            });
+        });
+    </script>
+}
